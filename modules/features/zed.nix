@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.macos = {
+  flake.modules.homeManager.zed = {
     programs.zed-editor = {
       enable = true;
       package = null;
