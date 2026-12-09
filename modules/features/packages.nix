@@ -3,9 +3,7 @@
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
-        eza
         gnumake
-        ripgrep
         curlFull
         tailspin
         coreutils

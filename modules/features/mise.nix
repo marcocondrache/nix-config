@@ -34,7 +34,6 @@
 
       programs.fish.shellAbbrs = {
         m = "mise";
-        o = "opencode";
         k = "sofka";
       };
 

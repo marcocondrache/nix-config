@@ -18,11 +18,7 @@ in
       '';
     in
     {
-      home.packages = [
-        vmpal
-        pkgs.eza
-        pkgs.ripgrep
-      ];
+      home.packages = [ vmpal ];
 
       programs.git.package = pkgs.git;
 

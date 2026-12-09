@@ -1,7 +1,7 @@
 { inputs, config, ... }:
 let
   inherit (config.flake.modules) nixos;
-  utmNatInterface = "enp0s1";
+  natInterface = "enp0s1";
 in
 {
   flake.nixosConfigurations.devbox = inputs.nixpkgs.lib.nixosSystem {
@@ -29,7 +29,7 @@ in
       };
     };
 
-    networking.firewall.trustedInterfaces = [ utmNatInterface ];
+    networking.firewall.trustedInterfaces = [ natInterface ];
 
     virtualisation.docker = {
       enable = true;

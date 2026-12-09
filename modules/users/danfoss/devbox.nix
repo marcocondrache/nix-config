@@ -31,7 +31,6 @@ in
 
       home = {
         packages = [
-          # mise compiles from source on NixOS by default; nix-ld runs its prebuilt binaries
           pkgs.gcc
           pkgs.cargo-binstall
           # The CLI never runs the provisioner, and unfree terraform isn't cached
@@ -48,6 +47,7 @@ in
         package = pkgs.mise;
         globalConfig = {
           settings = {
+            # mise compiles from source on NixOS by default; nix-ld runs its prebuilt binaries
             all_compile = false;
             python.uv_venv_auto = "create|source";
             idiomatic_version_file_enable_tools = [ "node" ];
