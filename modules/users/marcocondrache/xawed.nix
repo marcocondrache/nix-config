@@ -1,5 +1,6 @@
-{ inputs, config, ... }:
+{ config, ... }:
 let
+  inherit (config) meta;
   inherit (config.flake.modules) homeManager;
 in
 {
@@ -10,9 +11,13 @@ in
       ...
     }:
     let
-      devboxGnupgDir =
-        dirOf
-          inputs.self.nixosConfigurations.devbox.config.home-manager.users.${config.home.username}.home.sessionVariables.SSH_AUTH_SOCK;
+      inherit (meta.users.${config.home.username}) gpgSocketDir;
+      devbox = {
+        HostName = meta.hosts.devbox.hostName;
+        IdentityFile = "~/.ssh/id_devbox";
+        IdentitiesOnly = true;
+        IdentityAgent = "none";
+      };
       vmpal = pkgs.writeShellScriptBin "vmpal" ''
         exec /Applications/VMPal.app/Contents/Helpers/VMPalMachine.app/Contents/MacOS/VMPalMachine --cli "$@"
       '';
@@ -33,23 +38,15 @@ in
 
       services.gpg-agent.sshKeys = [ "8A4248ED29B2E49BEA8D6D2560CD3EBBEADCE11D" ];
 
-      programs.ssh.settings.devbox = {
-        HostName = "devbox.local";
-        IdentityFile = "~/.ssh/id_devbox";
-        IdentitiesOnly = true;
-        IdentityAgent = "none";
+      programs.ssh.settings.devbox = devbox // {
         RemoteForward = [
-          "${devboxGnupgDir}/S.gpg-agent ${config.programs.gpg.homedir}/S.gpg-agent.extra"
-          "${devboxGnupgDir}/S.gpg-agent.ssh ${config.programs.gpg.homedir}/S.gpg-agent.ssh"
+          "${gpgSocketDir}/S.gpg-agent ${config.programs.gpg.homedir}/S.gpg-agent.extra"
+          "${gpgSocketDir}/S.gpg-agent.ssh ${config.programs.gpg.homedir}/S.gpg-agent.ssh"
         ];
       };
 
-      programs.ssh.settings.danfoss = {
-        HostName = "devbox.local";
+      programs.ssh.settings.danfoss = devbox // {
         User = "danfoss";
-        IdentityFile = "~/.ssh/id_devbox";
-        IdentitiesOnly = true;
-        IdentityAgent = "none";
       };
     };
 }

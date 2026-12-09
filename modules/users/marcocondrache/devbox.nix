@@ -1,14 +1,13 @@
 { config, ... }:
 let
+  inherit (config) meta;
   inherit (config.flake.modules) homeManager;
 in
 {
   flake.modules.nixos.devbox.home-manager.users.marcocondrache =
-    { config, osConfig, ... }:
+    { config, ... }:
     let
-      forwardedGpgAgentSsh = "/run/user/${
-        toString osConfig.users.users.${config.home.username}.uid
-      }/gnupg/S.gpg-agent.ssh";
+      forwardedGpgAgentSsh = "${meta.users.${config.home.username}.gpgSocketDir}/S.gpg-agent.ssh";
     in
     {
       imports = [ homeManager.devbox ];
