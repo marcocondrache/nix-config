@@ -4,7 +4,7 @@
     enable = lib.mkDefault true;
     publicKeys = [
       {
-        source = ../pgp.asc;
+        source = ../marcocondrache/pgp.asc;
         trust = 5;
       }
     ];

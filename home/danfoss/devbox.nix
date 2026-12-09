@@ -6,7 +6,7 @@
   ...
 }:
 let
-  features = ../marcocondrache/features;
+  features = ../features;
 in
 {
   imports = [

@@ -14,9 +14,9 @@ in
   imports = [
     inputs.sops-nix.homeManagerModules.sops
     inputs.rex.homeManagerModules.default
-    ./global
-    ./features
-    ./features/docker.nix
+    ../global
+    ../features
+    ../features/docker.nix
   ];
 
   # mise compiles from source on NixOS by default; nix-ld runs its prebuilt binaries
