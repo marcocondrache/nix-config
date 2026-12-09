@@ -8,7 +8,7 @@
     }:
     {
       programs.git = {
-        enable = lib.mkDefault true;
+        enable = true;
         package = lib.mkDefault pkgs.gitFull;
 
         signing = {

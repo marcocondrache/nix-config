@@ -14,7 +14,7 @@ in
       imports = with homeManager; [
         atuin
         claude-code
-        delta
+        diff
         docker
         fzf
         gh
