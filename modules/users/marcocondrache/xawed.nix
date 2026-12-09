@@ -13,13 +13,13 @@ in
       devboxGnupgDir =
         dirOf
           inputs.self.nixosConfigurations.devbox.config.home-manager.users.${config.home.username}.home.sessionVariables.SSH_AUTH_SOCK;
-      utmctl = pkgs.writeShellScriptBin "utmctl" ''
-        exec /Applications/UTM.app/Contents/MacOS/utmctl "$@"
+      vmpal = pkgs.writeShellScriptBin "vmpal" ''
+        exec /Applications/VMPal.app/Contents/Helpers/VMPalMachine.app/Contents/MacOS/VMPalMachine --cli "$@"
       '';
     in
     {
       home.packages = [
-        utmctl
+        vmpal
         pkgs.eza
         pkgs.ripgrep
       ];
@@ -28,27 +28,6 @@ in
 
       xdg.enable = true;
       home.preferXdgDirectories = true;
-
-      # Apple Virtualization VMs live inside the UTM process, so UTM has to run;
-      # keep it out of the Dock and alive with no windows open
-      targets.darwin.defaults."com.utmapp.UTM" = {
-        HideDockIcon = true;
-        ShowMenuIcon = true;
-        KeepRunningAfterLastWindowClosed = true;
-      };
-
-      launchd.agents.devbox = {
-        enable = true;
-        config = {
-          ProgramArguments = [
-            "${utmctl}/bin/utmctl"
-            "start"
-            "--hide"
-            "devbox"
-          ];
-          RunAtLoad = true;
-        };
-      };
 
       imports = [ homeManager.macos ];
 
