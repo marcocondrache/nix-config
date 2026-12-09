@@ -4,13 +4,13 @@ keys:
   - &danfoss age1wh835c5f3xqwpaaagrx8dwmk25uy9rkc7786f67kgfr6mxxwefnqm6veq3
 
 creation_rules:
-  - path_regex: home/marcocondrache/secrets\.ya?ml$
+  - path_regex: modules/users/marcocondrache/secrets\.ya?ml$
     key_groups:
       - pgp:
         - *marcocondrache
         age:
         - *devbox
-  - path_regex: home/danfoss/secrets\.ya?ml$
+  - path_regex: modules/users/danfoss/secrets\.ya?ml$
     key_groups:
       - pgp:
         - *marcocondrache

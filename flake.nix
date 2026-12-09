@@ -4,6 +4,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+
+    import-tree.url = "github:vic/import-tree";
+
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -22,30 +27,5 @@
     rex.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs =
-    inputs@{ nixpkgs, ... }:
-    let
-      lib = import ./lib { inherit inputs; } // nixpkgs.lib;
-    in
-    {
-      inherit lib;
-
-      formatter = nixpkgs.lib.genAttrs [ "aarch64-darwin" "aarch64-linux" ] (
-        system: nixpkgs.legacyPackages.${system}.nixfmt-tree
-      );
-
-      darwinConfigurations = {
-        xawed = lib.mkSystem {
-          host = "xawed";
-          system = "aarch64-darwin";
-        };
-      };
-
-      nixosConfigurations = {
-        devbox = lib.mkSystem {
-          host = "devbox";
-          system = "aarch64-linux";
-        };
-      };
-    };
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }
