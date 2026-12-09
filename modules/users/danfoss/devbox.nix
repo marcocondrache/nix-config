@@ -7,27 +7,13 @@ in
     { pkgs, config, ... }:
     {
       imports = with homeManager; [
-        atuin
-        claude-code
-        diff
-        docker
-        fzf
-        gh
+        devbox
         git
-        mergiraf
-        mise
-        packages
-        rex
-        sops
         ssh
-        xdg
-        zoxide
       ];
 
       home = {
         packages = [
-          pkgs.gcc
-          pkgs.cargo-binstall
           # The CLI never runs the provisioner, and unfree terraform isn't cached
           (pkgs.coder.override { terraform = pkgs.emptyDirectory; })
         ];
@@ -36,14 +22,10 @@ in
         sessionVariables.CODER_SSH_CONFIG_FILE = "${config.home.homeDirectory}/.ssh/coder";
       };
 
-      services.rex.enable = true;
-
       programs.mise = {
         package = pkgs.mise;
         globalConfig = {
           settings = {
-            # mise compiles from source on NixOS by default; nix-ld runs its prebuilt binaries
-            all_compile = false;
             python.uv_venv_auto = "create|source";
             idiomatic_version_file_enable_tools = [ "node" ];
           };
