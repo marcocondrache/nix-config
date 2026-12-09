@@ -1,5 +1,8 @@
 {
-  imports = [ ./nix.nix ];
+  imports = [
+    ./nix.nix
+    ../../../modules/managed-settings
+  ];
 
   services.openssh = {
     enable = true;
