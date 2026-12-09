@@ -1,6 +1,7 @@
 {
   imports = [
     ./atuin.nix
+    ./claude-code.nix
     ./delta.nix
     ./fish
     ./fzf.nix
