@@ -1,0 +1,2 @@
+# Module files spell out each option path (programs.git, programs.ssh) on its own
+disabled = ["repeated_keys"]
