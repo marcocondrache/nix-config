@@ -65,4 +65,12 @@ in
       "${devboxGnupgDir}/S.gpg-agent.ssh ${config.programs.gpg.homedir}/S.gpg-agent.ssh"
     ];
   };
+
+  programs.ssh.settings.danfoss = {
+    HostName = "devbox.local";
+    User = "danfoss";
+    IdentityFile = "~/.ssh/id_devbox";
+    IdentitiesOnly = true;
+    IdentityAgent = "none";
+  };
 }

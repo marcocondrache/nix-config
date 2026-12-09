@@ -10,6 +10,7 @@ in
     ../common/global
     ../common/nixos
     ../common/users/marcocondrache/nixos.nix
+    ../common/users/danfoss/nixos.nix
   ];
 
   services.avahi = {
