@@ -8,6 +8,7 @@
     {
       programs.mise = {
         enable = true;
+        # Installed outside Nix on the personal user so that it can update itself
         package = lib.mkDefault null;
         enableBashIntegration = false;
         enableZshIntegration = false;

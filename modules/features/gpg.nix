@@ -1,9 +1,9 @@
 {
   flake.modules.homeManager.gpg =
-    { lib, ... }:
+    { ... }:
     {
       programs.gpg = {
-        enable = lib.mkDefault true;
+        enable = true;
         publicKeys = [
           {
             source = ../users/marcocondrache/pgp.asc;

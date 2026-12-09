@@ -1,9 +1,9 @@
 {
   flake.modules.homeManager.gh =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     {
       programs.gh = {
-        enable = lib.mkDefault true;
+        enable = true;
         gitCredentialHelper.enable = false;
 
         extensions = [ pkgs.gh-stack ];
