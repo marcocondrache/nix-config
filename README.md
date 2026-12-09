@@ -10,26 +10,31 @@ This repository contains my personal system configurations using [Nix Flakes](ht
 - NixOS dev VM (`devbox`) running headless in UTM on the MacBook, reached over SSH
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
 - Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
-- Modular `home-manager` configuration split into features
+- [Dendritic](https://github.com/mightyiam/dendritic) layout on [flake-parts](https://flake.parts): every file under `modules/` is a flake-parts module, loaded with [import-tree](https://github.com/vic/import-tree)
 - Weekly cleanup of old generations through a `nh clean` launchd daemon
 
 ## Repository structure
 
 ```
 nix-config
-├── flake.nix         # Main flake configuration
-├── home/             # Home-manager configurations
-├── hosts/            # Host-specific configurations
-└── lib/              # Custom Nix functions
+├── flake.nix                 # Inputs; outputs come from import-tree ./modules
+└── modules/
+    ├── flake-parts.nix       # Systems, formatter, flake.modules
+    ├── base/                 # The `base` aspect: every host and every user
+    ├── features/             # Opt-in home-manager aspects, one per tool
+    ├── hosts/<host>/         # flake.<os>Configurations.<host> and its system config
+    └── users/<user>/         # Account, keys, secrets; <host>.nix is the user's home on that host
 ```
+
+Each file contributes to `flake.modules.<class>.<aspect>`, where class is `nixos`, `darwin` or `homeManager`. Aspects with the same name merge across files, so a feature that spans classes (like `base/fish`) lives in one file. Hosts import system aspects; users import home-manager ones, and `homeManager.base` reaches every user through `home-manager.sharedModules`. Files and directories starting with `_` are not imported.
 
 ## Secrets management
 
-Secrets are stored in `home/marcocondrache/secrets.yaml` and encrypted to both the **GPG** key on the **YubiKey** and `devbox`'s age key (recipients in `.sops.yaml`). Only `devbox` consumes them: at activation, `sops-nix` decrypts them there to `~/.secrets/<key>` using `~/.config/sops/age/keys.txt`. Reference a secret from home-manager with `config.sops.secrets."<key>".path`, or load it into a shell via `set -gx VAR (cat ~/.secrets/<key>)`.
+Secrets are stored in `modules/users/marcocondrache/secrets.yaml` and encrypted to both the **GPG** key on the **YubiKey** and `devbox`'s age key (recipients in `.sops.yaml`). Only `devbox` consumes them: at activation, `sops-nix` decrypts them there to `~/.secrets/<key>` using `~/.config/sops/age/keys.txt`. Reference a secret from home-manager with `config.sops.secrets."<key>".path`, or load it into a shell via `set -gx VAR (cat ~/.secrets/<key>)`.
 
 To edit secrets:
 ```bash
-nix shell nixpkgs#sops --command sops home/marcocondrache/secrets.yaml
+nix shell nixpkgs#sops --command sops modules/users/marcocondrache/secrets.yaml
 ```
 
 `git diff` shows secrets decrypted through the `sopsdiffer` driver configured in the git feature.
