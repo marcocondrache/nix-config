@@ -17,7 +17,6 @@ in
     ./global
     ./features
     ./features/docker.nix
-    ./features/work.nix
   ];
 
   # mise compiles from source on NixOS by default; nix-ld runs its prebuilt binaries
