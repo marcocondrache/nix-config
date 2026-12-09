@@ -25,7 +25,11 @@ in
       xdg.enable = true;
       home.preferXdgDirectories = true;
 
-      imports = [ homeManager.macos ];
+      imports = with homeManager; [
+        macos
+        yubikey
+        zed
+      ];
 
       programs.ssh.settings.devbox = {
         HostName = "devbox.local";

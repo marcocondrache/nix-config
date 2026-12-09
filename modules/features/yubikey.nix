@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.macos =
+  flake.modules.homeManager.yubikey =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
