@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.claude-code = {
-    programs.claude-code.managedSettings.attribution = {
+    managedSettings.claude-code.attribution = {
       commit = "";
       pr = "";
       sessionUrl = false;
