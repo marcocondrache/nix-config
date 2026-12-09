@@ -5,7 +5,6 @@ let
     warn-dirty = false;
     download-buffer-size = 134217728;
     http-connections = 64;
-    trusted-users = [ "marcocondrache" ];
   };
 
   cleanArgs = "--keep 10 --keep-since 14d";
@@ -19,6 +18,7 @@ in
       nix.settings = lib.mkMerge [
         settings
         {
+          trusted-users = [ "@wheel" ];
           # Determinate Nix isn't on cache.nixos.org. nixos-anywhere copies only these
           # two settings (not the extra- variants) into the installer
           substituters = [ "https://install.determinate.systems" ];
@@ -59,7 +59,9 @@ in
         enable = true;
         determinateNixd.telemetry.sentry.endpoint = null;
         # nix.settings is ignored when Determinate manages nix
-        customSettings = settings;
+        customSettings = settings // {
+          trusted-users = [ "@admin" ];
+        };
       };
 
       launchd.daemons.nh-clean = {

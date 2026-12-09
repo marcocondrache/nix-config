@@ -10,11 +10,6 @@
         package = pkgs.openssh;
 
         settings = {
-          "github.com" = {
-            IdentitiesOnly = true;
-            IdentityFile = "${../users/marcocondrache/ssh.pub}";
-          };
-
           "*" = {
             ControlMaster = "auto";
             # %C keeps the path under the 104-byte unix socket limit; aliases
