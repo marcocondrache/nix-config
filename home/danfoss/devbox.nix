@@ -51,7 +51,49 @@ in
 
   programs.mise = {
     package = pkgs.mise;
-    globalConfig.settings.all_compile = false;
+    globalConfig = {
+      settings = {
+        all_compile = false;
+        python.uv_venv_auto = "create|source";
+        idiomatic_version_file_enable_tools = [ "node" ];
+      };
+
+      tools = {
+        java = "temurin-21";
+        maven = "3.9.16";
+        go = "1.26.0";
+        rust = "stable";
+        node = "22";
+        yarn = "1.22.22";
+        uv = "latest";
+        python = "latest";
+        postgres = "17";
+
+        kubectl = "latest";
+        helm = "latest";
+        crossplane = "latest";
+        vendir = "latest";
+        "github:marcocondrache/kubef" = "latest";
+        "github:kagent-dev/kagent" = "latest";
+        "pipx:azure-cli" = "latest";
+        jfrog-cli = "latest";
+
+        cmake = "latest";
+        protoc = "latest";
+        sqlc = "latest";
+        just = "latest";
+        taplo = "latest";
+        qsv = "latest";
+        luau = "latest";
+        "github:JohnnyMorganz/luau-lsp" = "1.68.1";
+        "npm:@devcontainers/cli" = "latest";
+        "cargo:cargo-nextest" = "latest";
+        "github:EmbarkStudios/cargo-deny" = "latest";
+        "github:rustsec/rustsec".version = "cargo-audit/v0.22.2";
+      };
+
+      env._.file = config.sops.secrets."mise/env".path;
+    };
   };
 
   sops = {
@@ -62,6 +104,7 @@ in
       "ssh/id_ed25519" = { };
       "git/identity" = { };
       "git/allowed_signers" = { };
+      "mise/env" = { };
     };
   };
 
