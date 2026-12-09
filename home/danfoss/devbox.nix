@@ -11,6 +11,7 @@ in
 {
   imports = [
     inputs.sops-nix.homeManagerModules.sops
+    inputs.rex.homeManagerModules.default
     (features + "/atuin.nix")
     (features + "/claude-code.nix")
     (features + "/delta.nix")
@@ -22,6 +23,7 @@ in
     (features + "/mergiraf.nix")
     (features + "/mise.nix")
     (features + "/packages.nix")
+    (features + "/rex.nix")
     (features + "/ssh.nix")
     (features + "/xdg.nix")
     (features + "/zoxide.nix")
@@ -44,6 +46,8 @@ in
     # ~/.ssh/config is read-only, so coder config-ssh writes here instead
     sessionVariables.CODER_SSH_CONFIG_FILE = "${config.home.homeDirectory}/.ssh/coder";
   };
+
+  services.rex.enable = true;
 
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
   manual.manpages.enable = false;
