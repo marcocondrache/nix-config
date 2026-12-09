@@ -1,29 +1,14 @@
 {
   flake.modules.homeManager.git =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
+    { lib, pkgs, ... }:
     {
       programs.git = {
         enable = true;
         package = lib.mkDefault pkgs.gitFull;
 
-        signing = {
-          key = "0x209101AD5F0E04C6";
-          format = "openpgp";
-          signByDefault = lib.mkDefault true;
-          signer = "${config.programs.gpg.package}/bin/gpg2";
-        };
+        signing.signByDefault = lib.mkDefault true;
 
         settings = {
-          user = {
-            name = lib.mkDefault "Marco Mihai Condrache";
-            email = lib.mkDefault "52580954+marcocondrache@users.noreply.github.com";
-          };
-
           init.defaultBranch = "main";
           diff = {
             algorithm = "histogram";

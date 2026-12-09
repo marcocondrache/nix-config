@@ -7,14 +7,40 @@ let
   };
 in
 {
-  flake.modules.homeManager.marcocondrache = {
-    imports = with homeManager; [
-      git
-      gpg
-      nh
-      ssh
-    ];
-  };
+  flake.modules.homeManager.marcocondrache =
+    { config, ... }:
+    {
+      imports = with homeManager; [
+        git
+        gpg
+        nh
+        ssh
+      ];
+
+      programs.git = {
+        signing = {
+          key = "0x209101AD5F0E04C6";
+          format = "openpgp";
+          signer = "${config.programs.gpg.package}/bin/gpg2";
+        };
+        settings.user = {
+          name = "Marco Mihai Condrache";
+          email = "52580954+marcocondrache@users.noreply.github.com";
+        };
+      };
+
+      programs.gpg.publicKeys = [
+        {
+          source = ./pgp.asc;
+          trust = 5;
+        }
+      ];
+
+      programs.ssh.settings."github.com" = {
+        IdentitiesOnly = true;
+        IdentityFile = "${./ssh.pub}";
+      };
+    };
 
   flake.modules.nixos.marcocondrache =
     {

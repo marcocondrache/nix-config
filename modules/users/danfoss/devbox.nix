@@ -4,12 +4,7 @@ let
 in
 {
   flake.modules.nixos.devbox.home-manager.users.danfoss =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
+    { pkgs, config, ... }:
     {
       imports = with homeManager; [
         atuin
@@ -103,9 +98,8 @@ in
 
       programs.git = {
         signing = {
-          key = lib.mkForce config.sops.secrets."ssh/id_ed25519".path;
-          format = lib.mkForce "ssh";
-          signer = lib.mkForce "${config.programs.ssh.package}/bin/ssh-keygen";
+          key = config.sops.secrets."ssh/id_ed25519".path;
+          format = "ssh";
         };
         settings = {
           feature.manyFiles = true;
@@ -117,7 +111,10 @@ in
 
       programs.ssh = {
         settings = {
-          "github.com".IdentityFile = lib.mkForce config.sops.secrets."ssh/id_ed25519".path;
+          "github.com" = {
+            IdentitiesOnly = true;
+            IdentityFile = config.sops.secrets."ssh/id_ed25519".path;
+          };
 
           # A lingering master connection can hold off workspace autostop
           "coder.* *.coder".ControlPersist = "5m";

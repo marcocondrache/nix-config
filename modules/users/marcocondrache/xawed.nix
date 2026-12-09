@@ -31,6 +31,8 @@ in
         zed
       ];
 
+      services.gpg-agent.sshKeys = [ "8A4248ED29B2E49BEA8D6D2560CD3EBBEADCE11D" ];
+
       programs.ssh.settings.devbox = {
         HostName = "devbox.local";
         IdentityFile = "~/.ssh/id_devbox";
