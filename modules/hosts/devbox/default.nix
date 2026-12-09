@@ -4,6 +4,8 @@ let
   natInterface = "enp0s1";
 in
 {
+  meta.hosts.devbox.hostName = "devbox.local";
+
   flake.nixosConfigurations.devbox = inputs.nixpkgs.lib.nixosSystem {
     modules = [ nixos.devbox ];
   };

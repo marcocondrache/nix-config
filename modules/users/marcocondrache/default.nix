@@ -1,5 +1,6 @@
 { config, ... }:
 let
+  inherit (config) meta;
   inherit (config.flake.modules) homeManager;
 
   home = {
@@ -42,6 +43,8 @@ in
       };
     };
 
+  meta.users.marcocondrache.uid = 1000;
+
   flake.modules.nixos.marcocondrache =
     {
       lib,
@@ -54,7 +57,7 @@ in
 
       users.users.marcocondrache = {
         isNormalUser = true;
-        uid = 1000;
+        inherit (meta.users.marcocondrache) uid;
         shell = pkgs.fish;
         extraGroups = [ "wheel" ] ++ lib.optional config.virtualisation.docker.enable "docker";
         openssh.authorizedKeys.keyFiles = [
