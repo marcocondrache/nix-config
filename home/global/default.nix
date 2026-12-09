@@ -6,7 +6,6 @@
 }:
 {
   home = {
-    username = "marcocondrache";
     stateVersion = lib.mkDefault "26.05";
     enableNixpkgsReleaseCheck = false;
 
