@@ -1,7 +1,7 @@
 { config, ... }:
 {
   sops = {
-    defaultSopsFile = ../secrets.yaml;
+    defaultSopsFile = ../marcocondrache/secrets.yaml;
     defaultSymlinkPath = "${config.home.homeDirectory}/.secrets";
   };
 }

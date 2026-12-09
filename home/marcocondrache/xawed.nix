@@ -46,13 +46,13 @@ in
   };
 
   imports = [
-    ./global
-    ./features/fish
-    ./features/git.nix
-    ./features/gpg.nix
-    ./features/nh.nix
-    ./features/ssh.nix
-    ./features/darwin
+    ../global
+    ../features/fish
+    ../features/git.nix
+    ../features/gpg.nix
+    ../features/nh.nix
+    ../features/ssh.nix
+    ../features/darwin
   ];
 
   programs.ssh.settings.devbox = {

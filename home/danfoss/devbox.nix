@@ -5,36 +5,29 @@
   inputs,
   ...
 }:
-let
-  features = ../marcocondrache/features;
-in
 {
   imports = [
     inputs.sops-nix.homeManagerModules.sops
     inputs.rex.homeManagerModules.default
-    (features + "/atuin.nix")
-    (features + "/claude-code.nix")
-    (features + "/delta.nix")
-    (features + "/docker.nix")
-    (features + "/fish")
-    (features + "/fzf.nix")
-    (features + "/gh.nix")
-    (features + "/git.nix")
-    (features + "/mergiraf.nix")
-    (features + "/mise.nix")
-    (features + "/packages.nix")
-    (features + "/rex.nix")
-    (features + "/ssh.nix")
-    (features + "/xdg.nix")
-    (features + "/zoxide.nix")
+    ../global
+    ../features/atuin.nix
+    ../features/claude-code.nix
+    ../features/delta.nix
+    ../features/docker.nix
+    ../features/fish
+    ../features/fzf.nix
+    ../features/gh.nix
+    ../features/git.nix
+    ../features/mergiraf.nix
+    ../features/mise.nix
+    ../features/packages.nix
+    ../features/rex.nix
+    ../features/ssh.nix
+    ../features/xdg.nix
+    ../features/zoxide.nix
   ];
 
   home = {
-    stateVersion = "26.05";
-    enableNixpkgsReleaseCheck = false;
-    sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
-    file.".hushlogin".text = "";
-
     packages = [
       # mise compiles from source on NixOS by default; nix-ld runs its prebuilt binaries
       pkgs.gcc
@@ -48,10 +41,6 @@ in
   };
 
   services.rex.enable = true;
-
-  nix.registry.nixpkgs.flake = inputs.nixpkgs;
-  manual.manpages.enable = false;
-  programs.home-manager.enable = true;
 
   programs.mise = {
     package = pkgs.mise;

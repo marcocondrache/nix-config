@@ -10,7 +10,7 @@
     settings = {
       "github.com" = {
         IdentitiesOnly = true;
-        IdentityFile = "${../ssh.pub}";
+        IdentityFile = "${../marcocondrache/ssh.pub}";
       };
 
       "*" = {
