@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.delta =
+  flake.modules.homeManager.diff =
     { lib, config, ... }:
     {
       programs.delta = {
