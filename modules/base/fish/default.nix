@@ -15,21 +15,28 @@ in
   flake.modules.nixos.base = system;
   flake.modules.darwin.base = system;
 
-  flake.modules.homeManager.base = {
-    programs.fish = {
-      enable = true;
-      generateCompletions = false;
+  flake.modules.homeManager.base =
+    { pkgs, ... }:
+    {
+      home.packages = with pkgs; [
+        eza
+        ripgrep
+      ];
 
-      shellAbbrs = {
-        g = "git";
-        ls = "eza";
-        ll = "eza -la";
-        grep = "rg";
-      };
+      programs.fish = {
+        enable = true;
+        generateCompletions = false;
 
-      functions = {
-        fish_greeting = "";
+        shellAbbrs = {
+          g = "git";
+          ls = "eza";
+          ll = "eza -la";
+          grep = "rg";
+        };
+
+        functions = {
+          fish_greeting = "";
+        };
       };
     };
-  };
 }

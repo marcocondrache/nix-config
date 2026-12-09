@@ -7,9 +7,9 @@ This repository contains my personal system configurations using [Nix Flakes](ht
 ## Overview
 
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration for my work MacBook (`xawed`)
-- NixOS dev VM (`devbox`) running headless in UTM on the MacBook, reached over SSH
+- NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
-- Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
+- Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with age keys generated on the VM
 - [Dendritic](https://github.com/mightyiam/dendritic) layout on [flake-parts](https://flake.parts): every file under `modules/` is a flake-parts module, loaded with [import-tree](https://github.com/vic/import-tree)
 - Weekly cleanup of old generations through a `nh clean` launchd daemon
 
@@ -30,11 +30,11 @@ Each file contributes to `flake.modules.<class>.<aspect>`, where class is `nixos
 
 ## Secrets management
 
-Secrets are stored in `modules/users/marcocondrache/secrets.yaml` and encrypted to both the **GPG** key on the **YubiKey** and `devbox`'s age key (recipients in `.sops.yaml`). Only `devbox` consumes them: at activation, `sops-nix` decrypts them there to `~/.secrets/<key>` using `~/.config/sops/age/keys.txt`. Reference a secret from home-manager with `config.sops.secrets."<key>".path`, or load it into a shell via `set -gx VAR (cat ~/.secrets/<key>)`.
+Each user's secrets live in `modules/users/<user>/secrets.yaml`, encrypted to both the **GPG** key on the **YubiKey** and an age key on `devbox` (recipients in `.sops.yaml`). Only the `danfoss` user consumes any today; `marcocondrache`'s file has no keys. At activation, `sops-nix` decrypts them to `~/.secrets/<key>` using `~/.config/sops/age/keys.txt`. Reference a secret from home-manager with `config.sops.secrets."<key>".path`, or load it into a shell via `set -gx VAR (cat ~/.secrets/<key>)`.
 
 To edit secrets:
 ```bash
-nix shell nixpkgs#sops --command sops modules/users/marcocondrache/secrets.yaml
+nix shell nixpkgs#sops --command sops modules/users/danfoss/secrets.yaml
 ```
 
 `git diff` shows secrets decrypted through the `sopsdiffer` driver configured in the git feature.
@@ -62,12 +62,12 @@ nh darwin switch .#xawed
 
 ## NixOS VM
 
-`devbox` is an aarch64 NixOS VM in [UTM](https://mac.getutm.app) (Apple Virtualization backend) where development happens; macOS keeps the GUI apps. The YubiKey stays on the Mac: the `devbox` ssh host entry forwards both the SSH agent and the gpg-agent extra socket, so `git push` and commit signing inside the VM still go through the YubiKey. The disk layout is declared with [disko](https://github.com/nix-community/disko) and installed with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
+`devbox` is an aarch64 NixOS VM in [VMPal](https://vmpal.com) where development happens; macOS keeps the GUI apps. The YubiKey stays on the Mac: the `devbox` ssh host entry forwards both the SSH agent and the gpg-agent extra socket, so `git push` and commit signing inside the VM still go through the YubiKey. The disk layout is declared with [disko](https://github.com/nix-community/disko) and installed with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
 
 ### Bootstrap
 
 1. Download the aarch64 minimal ISO from [nixos.org](https://nixos.org/download/#nixos-iso).
-2. In UTM: **Create a New Virtual Machine → Virtualize → Linux**, tick **Use Apple Virtualization**, pick the ISO, give it 8 GB RAM, 6 cores and a 100 GB disk.
+2. Install VMPal, then create a Linux VM named `devbox` from the ISO with 8 GB RAM, 6 cores and a 100 GB disk, set to start at login.
 3. Boot it, then in the VM console set a temporary root password and note the IP:
    ```bash
    sudo passwd root
@@ -78,7 +78,7 @@ nh darwin switch .#xawed
    SSHPASS='<password>' nix run github:nix-community/nixos-anywhere -- \
      --env-password --build-on remote --flake .#devbox --target-host root@<ip>
    ```
-5. Remove the ISO from the VM's drive in UTM and boot. Apply the Mac side once with `nh darwin switch .#xawed`, then `ssh devbox`.
+5. Detach the ISO from the VM and boot it. Apply the Mac side once with `nh darwin switch .#xawed` (this also puts the `vmpal` CLI on the `PATH`), then `ssh devbox`.
 6. Inside the VM, clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
 
 To deploy uncommitted changes straight from the Mac (evaluated locally, built on the VM):
@@ -86,7 +86,7 @@ To deploy uncommitted changes straight from the Mac (evaluated locally, built on
 nh os switch -H devbox --target-host devbox --build-host devbox -e passwordless
 ```
 
-The VM runs a personal [Rex](https://superlogical.com) server as a systemd user service. The Mac's `~/.config/rex/init.lua` declares it as the `devbox` host over `ssh://devbox`, so it shows up in the Rex app and `rex -S devbox ls` works. After the first switch on the Mac, run `rex config reload` to pick up the host.
+The `marcocondrache` and `danfoss` users each run a [Rex](https://superlogical.com) server on the VM as a systemd user service. This repository doesn't configure Rex on the Mac, so connecting to those servers from there is set up by hand.
 
 ## Contributing
 
