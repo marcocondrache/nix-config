@@ -1,6 +1,7 @@
 keys:
   - &marcocondrache B88BEFC2DA78218F568EA53E209101AD5F0E04C6
   - &devbox age1yqfpaf5wgnf6ujl9y904yw09799ez9cyg5z663v7u5l9kpfhxpcs6qcfse
+  - &danfoss age1wh835c5f3xqwpaaagrx8dwmk25uy9rkc7786f67kgfr6mxxwefnqm6veq3
 
 creation_rules:
   - path_regex: home/marcocondrache/secrets\.ya?ml$
@@ -9,3 +10,9 @@ creation_rules:
         - *marcocondrache
         age:
         - *devbox
+  - path_regex: home/danfoss/secrets\.ya?ml$
+    key_groups:
+      - pgp:
+        - *marcocondrache
+        age:
+        - *danfoss
