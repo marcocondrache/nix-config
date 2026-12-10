@@ -19,6 +19,7 @@
         globalConfig = {
           settings = {
             experimental = true;
+            not_found_auto_install = false;
             github = {
               credential_command = "${lib.getExe pkgs.gh} auth token";
             };
@@ -41,10 +42,6 @@
       programs.fish.interactiveShellInit = lib.mkAfter ''
         if command -q mise
           mise activate fish | source
-        end
-
-        function fish_command_not_found
-          __fish_default_command_not_found_handler $argv
         end
       '';
     };
