@@ -12,8 +12,6 @@ in
     {
       imports = [ homeManager.devbox ];
 
-      sops.defaultSopsFile = ./secrets.yaml;
-
       programs.gpg.settings.no-autostart = true;
       systemd.user.tmpfiles.rules = [ "d %t/gnupg 0700 - - -" ];
       home.sessionVariables.SSH_AUTH_SOCK = forwardedGpgAgentSsh;

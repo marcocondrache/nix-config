@@ -9,7 +9,7 @@ This repository contains my personal system configurations using [Nix Flakes](ht
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration for my work MacBook (`xawed`)
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
-- Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with age keys generated on the VM
+- Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
 - [Dendritic](https://github.com/mightyiam/dendritic) layout on [flake-parts](https://flake.parts): every file under `modules/` is a flake-parts module, loaded with [import-tree](https://github.com/vic/import-tree)
 - Weekly cleanup of old generations through a `nh clean` launchd daemon
 
@@ -30,7 +30,7 @@ Each file contributes to `flake.modules.<class>.<aspect>`, where class is `nixos
 
 ## Secrets management
 
-Each user's secrets live in `modules/users/<user>/secrets.yaml`, encrypted to both the **GPG** key on the **YubiKey** and an age key on `devbox` (recipients in `.sops.yaml`). Only the `danfoss` user consumes any today; `marcocondrache`'s file has no keys. At activation, `sops-nix` decrypts them to `~/.secrets/<key>` using `~/.config/sops/age/keys.txt`. Reference a secret from home-manager with `config.sops.secrets."<key>".path`, or load it into a shell via `set -gx VAR (cat ~/.secrets/<key>)`.
+A user's secrets live in `modules/users/<user>/secrets.yaml`, encrypted to both the **GPG** key on the **YubiKey** and that user's age key on `devbox` (recipients in `.sops.yaml`). Only `danfoss` has secrets today, so only it imports the `sops` feature. At activation, `sops-nix` decrypts them to `~/.secrets/<key>` using `~/.config/sops/age/keys.txt`. Reference a secret from home-manager with `config.sops.secrets."<key>".path`, or load it into a shell via `set -gx VAR (cat ~/.secrets/<key>)`.
 
 To edit secrets:
 ```bash

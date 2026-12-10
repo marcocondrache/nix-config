@@ -17,7 +17,6 @@ in
         mise
         packages
         rex
-        sops
         xdg
         zoxide
       ];
