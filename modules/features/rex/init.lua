@@ -4,7 +4,8 @@ local roots = { "Personal", "Work" }
 local function list_projects()
   local items = {}
   for _, root in ipairs(roots) do
-    local r = rex.exec({ "find", home .. "/" .. root, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*" })
+    local r =
+      rex.exec({ "find", home .. "/" .. root, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*" })
     if r and r.ok then
       local dirs = {}
       for dir in r.stdout:gmatch("[^\n]+") do
@@ -37,7 +38,9 @@ rex.action({
       local reason
       dir, reason = rex.ui.pick({ title = "Open project", placeholder = "Filter projects", items = list_projects() })
       if not dir then
-        if reason == "cancelled" then return end
+        if reason == "cancelled" then
+          return
+        end
         error("project picker: " .. tostring(reason))
       end
     end
@@ -45,7 +48,9 @@ rex.action({
     local name = dir:match("[^/]+$")
 
     local list, err = rex.call("session.list")
-    if not list then error(err) end
+    if not list then
+      error(err)
+    end
 
     local session_id
     for _, s in ipairs(list.sessions or {}) do
@@ -68,7 +73,9 @@ rex.action({
           },
         },
       })
-      if not created then error(cerr) end
+      if not created then
+        error(cerr)
+      end
       session_id = created.session_id
     end
 
