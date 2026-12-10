@@ -16,6 +16,7 @@
     in
     {
       home.file."${cargoHome}/config.toml".source = (pkgs.formats.toml { }).generate "cargo-config.toml" {
+        build.rustc-wrapper = lib.getExe pkgs.sccache;
         target.${pkgs.stdenv.hostPlatform.rust.rustcTarget}.linker = "${linker}";
         profile.dev.split-debuginfo = "unpacked";
       };
