@@ -17,6 +17,7 @@ in
         mise
         packages
         rex
+        rust
         xdg
         zoxide
       ];
