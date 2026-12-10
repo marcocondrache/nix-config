@@ -9,6 +9,7 @@ in
       imports = with homeManager; [
         devbox
         git
+        sops
         ssh
       ];
 
