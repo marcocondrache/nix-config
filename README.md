@@ -2,7 +2,7 @@
 
 [![Built with Nix](https://img.shields.io/badge/Built_With-Nix-5277C3.svg?logo=nixos&labelColor=73C3D5)](https://nixos.org)
 
-This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my **Darwin** (macOS) machines through a modular, declarative approach with an emphasis on security and reproducibility.
+This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop and the NixOS VM that runs on it through a modular, declarative approach with an emphasis on security and reproducibility.
 
 ## Overview
 
@@ -66,20 +66,33 @@ nh darwin switch .#xawed
 
 ### Bootstrap
 
-1. Download the aarch64 minimal ISO from [nixos.org](https://nixos.org/download/#nixos-iso).
-2. Install VMPal, then create a Linux VM named `devbox` from the ISO with 8 GB RAM, 6 cores and a 100 GB disk, set to start at login.
-3. Boot it, then in the VM console set a temporary root password and note the IP:
+1. On a new Mac, create the key used to log in to the VM and commit its public half, which becomes `authorized_keys` on the VM. Skip this when `~/.ssh/id_devbox` already exists:
+   ```bash
+   ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_devbox
+   cp ~/.ssh/id_devbox.pub modules/users/marcocondrache/devbox.pub
+   ```
+2. Download the aarch64 minimal ISO from [nixos.org](https://nixos.org/download/#nixos-iso).
+3. Install VMPal, then create a Linux VM named `devbox` from the ISO with 8 GB RAM, 6 cores and a 100 GB disk, set to start at login.
+4. Boot it, then in the VM console set a temporary root password and note the IP:
    ```bash
    sudo passwd root
    ip -4 addr show
    ```
-4. From the Mac, install (the build runs inside the VM):
+5. From the Mac, install (the build runs inside the VM):
    ```bash
    SSHPASS='<password>' nix run github:nix-community/nixos-anywhere -- \
      --env-password --build-on remote --flake .#devbox --target-host root@<ip>
    ```
-5. Detach the ISO from the VM and boot it. Apply the Mac side once with `nh darwin switch .#xawed` (this also puts the `vmpal` CLI on the `PATH`), then `ssh devbox`.
-6. Inside the VM, clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
+6. Detach the ISO from the VM and boot it. Apply the Mac side once with `nh darwin switch .#xawed` (this also puts the `vmpal` CLI on the `PATH`), then `ssh devbox`.
+7. Inside the VM, clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
+8. A fresh install has no age key, so `danfoss`'s secrets fail to decrypt until you make one and re-encrypt to it. Generate the key as `danfoss`:
+   ```bash
+   ssh danfoss 'mkdir -p ~/.config/sops/age && nix shell nixpkgs#age --command age-keygen -o ~/.config/sops/age/keys.txt'
+   ```
+   Put the printed public key in the `&danfoss` entry of `.sops.yaml`, then re-encrypt on the Mac (the YubiKey decrypts) and rebuild:
+   ```bash
+   nix shell nixpkgs#sops --command sops updatekeys modules/users/danfoss/secrets.yaml
+   ```
 
 To deploy uncommitted changes straight from the Mac (evaluated locally, built on the VM):
 ```bash
