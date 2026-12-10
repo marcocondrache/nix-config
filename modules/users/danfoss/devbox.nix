@@ -84,6 +84,7 @@ in
           format = "ssh";
         };
         settings = {
+          user.name = "Marco Mihai Condrache";
           feature.manyFiles = true;
           url."git@github.com:".insteadOf = "https://github.com/";
           gpg.ssh.allowedSignersFile = config.sops.secrets."git/allowed_signers".path;
