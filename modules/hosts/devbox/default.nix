@@ -10,7 +10,7 @@ in
     modules = [ nixos.devbox ];
   };
 
-  flake.modules.nixos.devbox = {
+  flake.modules.nixos.devbox = { pkgs, ... }: {
     imports = with nixos; [
       base
       marcocondrache
@@ -32,6 +32,26 @@ in
     };
 
     networking.firewall.trustedInterfaces = [ natInterface ];
+
+    # T3 Code downloads a prebuilt chrome-headless-shell for its browser
+    programs.nix-ld.libraries = with pkgs; [
+      alsa-lib
+      at-spi2-core
+      dbus
+      expat
+      glib
+      libgbm
+      libx11
+      libxcb
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxkbcommon
+      libxrandr
+      nspr
+      nss
+    ];
 
     virtualisation.docker = {
       enable = true;
