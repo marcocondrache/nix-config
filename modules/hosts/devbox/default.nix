@@ -61,6 +61,10 @@ in
       nss
     ];
 
+    # T3 Code keeps its update locks here, and the first user to create it would
+    # lock the other one out
+    systemd.tmpfiles.rules = [ "d /tmp/t3code-provider-updates 1777 root root -" ];
+
     virtualisation.docker = {
       enable = true;
       enableOnBoot = false;
