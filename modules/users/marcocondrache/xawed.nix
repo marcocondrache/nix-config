@@ -46,5 +46,9 @@ in
       programs.ssh.settings.danfoss = devbox // {
         User = "danfoss";
       };
+
+      # Apps that connect by hostname skip the aliases and would log in with the
+      # YubiKey, which is much slower
+      programs.ssh.settings.${meta.hosts.devbox.hostName} = devbox;
     };
 }
