@@ -62,7 +62,7 @@ nh darwin switch .#xawed
 
 ## NixOS VM
 
-`devbox` is an aarch64 NixOS VM in [VMPal](https://vmpal.com) where development happens; macOS keeps the GUI apps. The YubiKey stays on the Mac: the `devbox` ssh host entry forwards both the SSH agent and the gpg-agent extra socket, so `git push` and commit signing inside the VM still go through the YubiKey. The disk layout is declared with [disko](https://github.com/nix-community/disko) and installed with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
+`devbox` is an aarch64 NixOS VM in [VMPal](https://vmpal.com) where development happens; macOS keeps the GUI apps. The YubiKey stays on the Mac: a launchd agent holds an `ssh devbox-gpg` connection open that forwards both the SSH agent and the gpg-agent extra socket, so `git push` and commit signing inside the VM still go through the YubiKey, whichever app started them. It logs to `~/Library/Logs/devbox-gpg.log`. The disk layout is declared with [disko](https://github.com/nix-community/disko) and installed with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
 
 ### Bootstrap
 

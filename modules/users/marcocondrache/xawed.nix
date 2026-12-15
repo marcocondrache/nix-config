@@ -36,11 +36,33 @@ in
 
       services.gpg-agent.sshKeys = [ "8A4248ED29B2E49BEA8D6D2560CD3EBBEADCE11D" ];
 
-      programs.ssh.settings.devbox = devbox // {
+      programs.ssh.settings.devbox = devbox;
+
+      # The VM has one path per forwarded socket and the last connection to bind it
+      # wins, so only the launchd agent below may use this alias
+      programs.ssh.settings.devbox-gpg = devbox // {
+        ControlMaster = "no";
+        ControlPath = "none";
+        ExitOnForwardFailure = true;
         RemoteForward = [
           "${gpgSocketDir}/S.gpg-agent ${config.programs.gpg.homedir}/S.gpg-agent.extra"
           "${gpgSocketDir}/S.gpg-agent.ssh ${config.programs.gpg.homedir}/S.gpg-agent.ssh"
         ];
+      };
+
+      launchd.agents.devbox-gpg = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "${config.programs.ssh.package}/bin/ssh"
+            "-N"
+            "devbox-gpg"
+          ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          ThrottleInterval = 10;
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/devbox-gpg.log";
+        };
       };
 
       programs.ssh.settings.danfoss = devbox // {
