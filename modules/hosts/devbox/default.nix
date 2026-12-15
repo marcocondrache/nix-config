@@ -31,6 +31,14 @@ in
       };
     };
 
+    # Clients prefer ChaCha20, which is half as fast here as AES in hardware
+    services.openssh.settings.Ciphers = [
+      "aes128-gcm@openssh.com"
+      "aes256-gcm@openssh.com"
+      "aes256-ctr"
+      "aes128-ctr"
+    ];
+
     networking.firewall.trustedInterfaces = [ natInterface ];
 
     # T3 Code downloads a prebuilt chrome-headless-shell for its browser
