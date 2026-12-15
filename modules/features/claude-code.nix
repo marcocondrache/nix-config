@@ -6,6 +6,7 @@
         pr = "";
         sessionUrl = false;
       };
+      autoMemoryEnabled = false;
       awaySummaryEnabled = false;
       spinnerTipsEnabled = false;
     };
