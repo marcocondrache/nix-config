@@ -3,7 +3,7 @@ let
   inherit (config.flake.modules) homeManager;
 in
 {
-  flake.modules.homeManager.devbox =
+  flake.modules.homeManager.dev-vm =
     { pkgs, config, ... }:
     {
       imports = with homeManager; [

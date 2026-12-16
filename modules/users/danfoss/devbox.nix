@@ -7,7 +7,7 @@ in
     { pkgs, config, ... }:
     {
       imports = with homeManager; [
-        devbox
+        dev-vm
         git
         sops
         ssh
