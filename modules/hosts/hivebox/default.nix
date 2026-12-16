@@ -15,6 +15,7 @@ in
       dev-vm
       marcocondrache
       t3code
+      tailscale
     ];
 
     nixpkgs.hostPlatform = "x86_64-linux";

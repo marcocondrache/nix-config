@@ -126,6 +126,7 @@ Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on t
    ```
 6. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories that agents may push to, with read and write access to contents and pull requests, and paste it into `gh auth login --with-token`.
 7. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
+8. Join the tailnet with `sudo tailscale up` and open the link it prints. The login survives rebuilds and reboots. To keep the VM from dropping off when its key expires, disable key expiry for it in the [admin console](https://login.tailscale.com/admin/machines).
 
 ## Contributing
 
