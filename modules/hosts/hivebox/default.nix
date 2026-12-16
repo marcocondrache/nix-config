@@ -24,6 +24,9 @@ in
     # Talos reads the VM's addresses from it
     services.qemuGuest.enable = true;
 
+    # `t3 pair --tailscale` edits the Serve config, which only root and the operator may do
+    services.tailscale.extraSetFlags = [ "--operator=marcocondrache" ];
+
     system.stateVersion = "26.11";
   };
 }
