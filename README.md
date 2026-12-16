@@ -2,12 +2,13 @@
 
 [![Built with Nix](https://img.shields.io/badge/Built_With-Nix-5277C3.svg?logo=nixos&labelColor=73C3D5)](https://nixos.org)
 
-This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop and the NixOS VM that runs on it through a modular, declarative approach with an emphasis on security and reproducibility.
+This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it and an always-on NixOS VM at home through a modular, declarative approach with an emphasis on security and reproducibility.
 
 ## Overview
 
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration for my work MacBook (`xawed`)
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
+- NixOS dev VM (`hivebox`) that stays on, running on my [home cluster](https://github.com/marcocondrache/home-ops)
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
 - Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
 - [Dendritic](https://github.com/mightyiam/dendritic) layout on [flake-parts](https://flake.parts): every file under `modules/` is a flake-parts module, loaded with [import-tree](https://github.com/vic/import-tree)
@@ -102,6 +103,29 @@ nh os switch -H devbox --target-host devbox --build-host devbox -e passwordless
 The `marcocondrache` and `danfoss` users each run a [Rex](https://superlogical.com) server on the VM as a systemd user service. This repository doesn't configure Rex on the Mac, so connecting to those servers from there is set up by hand.
 
 They also each run a [T3 Code](https://t3.codes) server. T3 installs and updates it and owns its `t3code.service`; the `t3code` feature configures it through `~/.t3/service.env` and protects it when memory runs out. Changes to that file apply after `systemctl --user restart t3code`, which stops running agents.
+
+## Always-on VM
+
+`hivebox` is an x86_64 NixOS VM for work that has to continue while the Mac is asleep. It runs on a Talos node, and [home-ops](https://github.com/marcocondrache/home-ops/tree/main/talos#hivebox) declares its CPU, memory, disk and network. It shares the `dev-vm` feature with `devbox`, but only has the `marcocondrache` user, so no work credentials live there.
+
+Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on the VM, and Git pushes over HTTPS with the token that `gh` holds.
+
+### Bootstrap
+
+1. Create the VM as home-ops describes. Once it shows up in UniFi as `52:54:00:0a:00:0a`, reserve an address for it with the DNS name `hivebox.labx.internal` and reboot it.
+2. In the VM console, set a temporary root password with `sudo passwd root`.
+3. From the Mac, install (the build runs inside the VM):
+   ```bash
+   SSHPASS='<password>' nix run github:nix-community/nixos-anywhere -- \
+     --env-password --build-on remote --flake .#hivebox --target-host root@hivebox.labx.internal
+   ```
+4. Apply the Mac side with `nh darwin switch .#xawed`, then `ssh hivebox`.
+5. Inside the VM, make the signing key and add `~/.ssh/id_ed25519.pub` to GitHub as a **signing key**, not an authentication key:
+   ```bash
+   ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
+   ```
+6. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories that agents may push to, with read and write access to contents and pull requests, and paste it into `gh auth login --with-token`.
+7. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
 
 ## Contributing
 

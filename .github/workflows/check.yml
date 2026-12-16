@@ -22,6 +22,8 @@ jobs:
         include:
           - system: aarch64-linux
             runner: ubuntu-24.04-arm
+          - system: x86_64-linux
+            runner: ubuntu-24.04
           - system: aarch64-darwin
             runner: macos-26
     steps:
