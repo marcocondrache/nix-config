@@ -10,11 +10,12 @@ in
     modules = [ nixos.devbox ];
   };
 
-  flake.modules.nixos.devbox = { pkgs, ... }: {
+  flake.modules.nixos.devbox = {
     imports = with nixos; [
       base
       marcocondrache
       danfoss
+      t3code
     ];
 
     nixpkgs.hostPlatform = "aarch64-linux";
@@ -40,30 +41,6 @@ in
     ];
 
     networking.firewall.trustedInterfaces = [ natInterface ];
-
-    # T3 Code downloads a prebuilt chrome-headless-shell for its browser
-    programs.nix-ld.libraries = with pkgs; [
-      alsa-lib
-      at-spi2-core
-      dbus
-      expat
-      glib
-      libgbm
-      libx11
-      libxcb
-      libxcomposite
-      libxdamage
-      libxext
-      libxfixes
-      libxkbcommon
-      libxrandr
-      nspr
-      nss
-    ];
-
-    # T3 Code keeps its update locks here, and the first user to create it would
-    # lock the other one out
-    systemd.tmpfiles.rules = [ "d /tmp/t3code-provider-updates 1777 root root -" ];
 
     virtualisation.docker = {
       enable = true;
