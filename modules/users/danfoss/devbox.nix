@@ -13,6 +13,8 @@ in
         ssh
       ];
 
+      services.t3code.port = 3773;
+
       home = {
         packages = [
           # The CLI never runs the provisioner, and unfree terraform isn't cached

@@ -18,6 +18,7 @@ in
         packages
         rex
         rust
+        t3code
         xdg
         zoxide
       ];

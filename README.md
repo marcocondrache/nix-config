@@ -101,6 +101,8 @@ nh os switch -H devbox --target-host devbox --build-host devbox -e passwordless
 
 The `marcocondrache` and `danfoss` users each run a [Rex](https://superlogical.com) server on the VM as a systemd user service. This repository doesn't configure Rex on the Mac, so connecting to those servers from there is set up by hand.
 
+They also each run a [T3 Code](https://t3.codes) server. T3 installs and updates it and owns its `t3code.service`; the `t3code` feature configures it through `~/.t3/service.env` and protects it when memory runs out. Changes to that file apply after `systemctl --user restart t3code`, which stops running agents.
+
 ## Contributing
 
 This configuration is shared as a reference for the **Nix** community. You can:
