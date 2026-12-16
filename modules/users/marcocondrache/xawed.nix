@@ -12,12 +12,14 @@ in
     }:
     let
       inherit (meta.users.${config.home.username}) gpgSocketDir;
-      devbox = {
-        HostName = meta.hosts.devbox.hostName;
+      vm = host: {
+        HostName = meta.hosts.${host}.hostName;
         IdentityFile = "~/.ssh/id_devbox";
         IdentitiesOnly = true;
         IdentityAgent = "none";
       };
+      devbox = vm "devbox";
+      hivebox = vm "hivebox";
       vmpal = pkgs.writeShellScriptBin "vmpal" ''
         exec /Applications/VMPal.app/Contents/Helpers/VMPalMachine.app/Contents/MacOS/VMPalMachine --cli "$@"
       '';
@@ -37,6 +39,7 @@ in
       services.gpg-agent.sshKeys = [ "8A4248ED29B2E49BEA8D6D2560CD3EBBEADCE11D" ];
 
       programs.ssh.settings.devbox = devbox;
+      programs.ssh.settings.hivebox = hivebox;
 
       # The VM has one path per forwarded socket and the last connection to bind it
       # wins, so only the launchd agent below may use this alias
@@ -72,5 +75,6 @@ in
       # Apps that connect by hostname skip the aliases and would log in with the
       # YubiKey, which is much slower
       programs.ssh.settings.${meta.hosts.devbox.hostName} = devbox;
+      programs.ssh.settings.${meta.hosts.hivebox.hostName} = hivebox;
     };
 }
