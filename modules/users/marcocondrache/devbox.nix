@@ -15,6 +15,5 @@ in
       programs.gpg.settings.no-autostart = true;
       systemd.user.tmpfiles.rules = [ "d %t/gnupg 0700 - - -" ];
       home.sessionVariables.SSH_AUTH_SOCK = forwardedGpgAgentSsh;
-      systemd.user.sessionVariables.SSH_AUTH_SOCK = forwardedGpgAgentSsh;
     };
 }

@@ -4,7 +4,7 @@ let
 in
 {
   flake.modules.homeManager.devbox =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     {
       imports = with homeManager; [
         atuin
@@ -31,6 +31,10 @@ in
         # mise installs cargo: tools as prebuilt binaries when this is on PATH
         cargo-binstall
       ];
+
+      # Only fish reads home.sessionVariables; agents and their bash children get
+      # their environment from the systemd user manager
+      systemd.user.sessionVariables = config.home.sessionVariables;
 
       services.rex.enable = true;
     };

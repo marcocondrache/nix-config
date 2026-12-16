@@ -64,8 +64,6 @@ in
             "github:EmbarkStudios/cargo-deny" = "latest";
             "github:rustsec/rustsec".version = "cargo-audit/v0.22.2";
           };
-
-          env._.file = config.sops.secrets."mise/env".path;
         };
       };
 
@@ -75,7 +73,31 @@ in
           "ssh/id_ed25519" = { };
           "git/identity" = { };
           "git/allowed_signers" = { };
-          "mise/env" = { };
+          "jfrog/host" = { };
+          "jfrog/user" = { };
+          "jfrog/password" = { };
+          "jfrog/cargo_token" = { };
+        };
+
+        # Files rather than env vars, so that non-interactive shells authenticate too
+        templates = {
+          netrc = {
+            path = "${config.home.homeDirectory}/.netrc";
+            content = ''
+              machine ${config.sops.placeholder."jfrog/host"}
+              login ${config.sops.placeholder."jfrog/user"}
+              password ${config.sops.placeholder."jfrog/password"}
+            '';
+          };
+
+          "cargo-credentials.toml" = {
+            path = "${config.home.sessionVariables.CARGO_HOME}/credentials.toml";
+            # The token already starts with "Bearer "
+            content = ''
+              [registries.jfrog]
+              token = "${config.sops.placeholder."jfrog/cargo_token"}"
+            '';
+          };
         };
       };
 
