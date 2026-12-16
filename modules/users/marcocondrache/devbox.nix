@@ -10,7 +10,7 @@ in
       forwardedGpgAgentSsh = "${meta.users.${config.home.username}.gpgSocketDir}/S.gpg-agent.ssh";
     in
     {
-      imports = [ homeManager.devbox ];
+      imports = [ homeManager.dev-vm ];
 
       services.t3code.port = 3774;
 

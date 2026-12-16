@@ -13,6 +13,7 @@ in
   flake.modules.nixos.devbox = {
     imports = with nixos; [
       base
+      dev-vm
       marcocondrache
       danfoss
       t3code
@@ -20,6 +21,12 @@ in
 
     nixpkgs.hostPlatform = "aarch64-linux";
     networking.hostName = "devbox";
+
+    boot.initrd.availableKernelModules = [
+      "xhci_pci"
+      "usbhid"
+      "usb_storage"
+    ];
 
     services.avahi = {
       enable = true;
@@ -32,35 +39,7 @@ in
       };
     };
 
-    # Clients prefer ChaCha20, which is half as fast here as AES in hardware
-    services.openssh.settings.Ciphers = [
-      "aes128-gcm@openssh.com"
-      "aes256-gcm@openssh.com"
-      "aes256-ctr"
-      "aes128-ctr"
-    ];
-
     networking.firewall.trustedInterfaces = [ natInterface ];
-
-    virtualisation.docker = {
-      enable = true;
-      enableOnBoot = false;
-      autoPrune.enable = true;
-    };
-
-    zramSwap = {
-      enable = true;
-      memoryPercent = 100;
-    };
-
-    boot.kernel.sysctl = {
-      "vm.swappiness" = 180;
-      "vm.page-cluster" = 0;
-    };
-
-    systemd.oomd.enableUserSlices = true;
-
-    nix.settings.max-jobs = 4;
 
     system.stateVersion = "26.11";
   };
