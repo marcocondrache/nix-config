@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.nixos.disko-vm =
-    { modulesPath, ... }:
+    { lib, modulesPath, ... }:
     {
       imports = [
         (modulesPath + "/profiles/qemu-guest.nix")
@@ -31,7 +31,7 @@
             };
             root = {
               size = "100%";
-              content = {
+              content = lib.mkDefault {
                 type = "filesystem";
                 format = "ext4";
                 mountpoint = "/";
