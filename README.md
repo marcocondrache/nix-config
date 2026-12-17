@@ -109,6 +109,8 @@ They also each run a [T3 Code](https://t3.codes) server. T3 installs and updates
 
 `hivebox` is an x86_64 NixOS VM for work that has to continue while the Mac is asleep. It runs on a Talos node, and [home-ops](https://github.com/marcocondrache/home-ops/tree/main/talos#hivebox) declares its CPU, memory, disk and network. It shares the `dev-vm` feature with `devbox`, but only has the `marcocondrache` user, so no work credentials live there.
 
+It switches to the latest `main` every night at 04:40, which undoes a switch to anything not merged yet. It never reboots on its own, so a new kernel waits for the next reboot. `journalctl -u nixos-upgrade` shows what happened.
+
 Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on the VM, and Git pushes over HTTPS with the token that `gh` holds.
 
 ### Bootstrap
