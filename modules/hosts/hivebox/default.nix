@@ -28,6 +28,12 @@ in
     # `t3 pair --tailscale` edits the Serve config, which only root and the operator may do
     services.tailscale.extraSetFlags = [ "--operator=marcocondrache" ];
 
+    system.autoUpgrade = {
+      enable = true;
+      flake = "github:marcocondrache/nix-config";
+      upgrade = false;
+    };
+
     system.stateVersion = "26.11";
   };
 }
