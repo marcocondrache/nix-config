@@ -1,4 +1,9 @@
-{ inputs, config, ... }:
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
 let
   inherit (config.flake.modules) homeManager;
 
@@ -6,6 +11,8 @@ let
     { pkgs, ... }:
     {
       documentation.enable = false;
+
+      system.configurationRevision = self.rev or self.dirtyRev or null;
 
       time.timeZone = "Europe/Rome";
 
