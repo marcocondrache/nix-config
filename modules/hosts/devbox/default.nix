@@ -14,6 +14,7 @@ in
     imports = with nixos; [
       base
       dev-vm
+      disko-vm
       marcocondrache
       danfoss
       t3code

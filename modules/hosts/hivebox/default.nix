@@ -13,6 +13,7 @@ in
     imports = with nixos; [
       base
       dev-vm
+      disko-vm
       marcocondrache
       t3code
       tailscale
