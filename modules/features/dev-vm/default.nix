@@ -20,6 +20,11 @@
       "br-*"
     ];
 
+    environment.persistence."/persist".directories = [
+      "/var/lib/dhcpcd"
+      "/var/lib/docker"
+    ];
+
     zramSwap = {
       enable = true;
       memoryPercent = 100;

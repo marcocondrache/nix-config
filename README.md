@@ -111,6 +111,8 @@ They also each run a [T3 Code](https://t3.codes) server. T3 installs and updates
 
 It switches to the latest `main` every night at 04:40, which undoes a switch to anything not merged yet. It never reboots on its own, so a new kernel waits for the next reboot. `journalctl -u nixos-upgrade` shows what happened.
 
+Its root filesystem starts empty on every boot. Only `/nix`, `/home` and what features list under `environment.persistence` survive.
+
 Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on the VM, and Git pushes over HTTPS with the token that `gh` holds.
 
 ### Bootstrap
