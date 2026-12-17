@@ -14,6 +14,7 @@ in
       base
       dev-vm
       disko-vm
+      impermanence
       marcocondrache
       t3code
       tailscale
