@@ -14,7 +14,6 @@
       autoPrune.enable = true;
     };
 
-    # Otherwise dhcpcd gives containers' veths link-local addresses
     networking.dhcpcd.denyInterfaces = [
       "veth*"
       "docker*"
