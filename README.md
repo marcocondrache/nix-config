@@ -109,7 +109,7 @@ They also each run a [T3 Code](https://t3.codes) server. T3 installs and updates
 
 `hivebox` is an x86_64 NixOS VM for work that has to continue while the Mac is asleep. It runs on a Talos node, and [home-ops](https://github.com/marcocondrache/home-ops/tree/main/talos#hivebox) declares its CPU, memory, disk and network. It shares the `dev-vm` feature with `devbox`, but only has the `marcocondrache` user, so no work credentials live there.
 
-It switches to the latest `main` every night at 04:40, which undoes a switch to anything not merged yet. It never reboots on its own, so a new kernel waits for the next reboot. `journalctl -u nixos-upgrade` shows what happened.
+Every night at 04:40 it builds the latest `main` and reboots into it, even when nothing changed. This stops anything still running and undoes a switch to anything not merged yet. If the build fails, it stays up and tries again the next night. Starting `nixos-upgrade` by hand reboots it too. `journalctl -u nixos-upgrade` shows what happened.
 
 Its root filesystem starts empty on every boot. Only `/nix`, `/home` and what features list under `environment.persistence` survive.
 

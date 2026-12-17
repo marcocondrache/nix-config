@@ -33,7 +33,11 @@ in
       enable = true;
       flake = "github:marcocondrache/nix-config";
       upgrade = false;
+      operation = "boot";
+      persistent = false;
     };
+
+    systemd.services.nixos-upgrade.unitConfig.SuccessAction = "reboot";
 
     system.stateVersion = "26.11";
   };
