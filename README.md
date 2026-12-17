@@ -2,13 +2,14 @@
 
 [![Built with Nix](https://img.shields.io/badge/Built_With-Nix-5277C3.svg?logo=nixos&labelColor=73C3D5)](https://nixos.org)
 
-This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it and an always-on NixOS VM at home through a modular, declarative approach with an emphasis on security and reproducibility.
+This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, an always-on NixOS VM at home and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
 
 ## Overview
 
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration for my work MacBook (`xawed`)
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
 - NixOS dev VM (`hivebox`) that stays on, running on my [home cluster](https://github.com/marcocondrache/home-ops)
+- NixOS dev VM (`coderbox`) for work, built as a [KubeVirt](https://kubevirt.io) image
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
 - Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
 - [Dendritic](https://github.com/mightyiam/dendritic) layout on [flake-parts](https://flake.parts): every file under `modules/` is a flake-parts module, loaded with [import-tree](https://github.com/vic/import-tree)
@@ -127,6 +128,25 @@ Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on t
 6. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories that agents may push to, with read and write access to contents and pull requests, and paste it into `gh auth login --with-token`.
 7. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
 8. Join the tailnet with `tailscale up` and open the link it prints. The login survives rebuilds and reboots. To keep the VM from dropping off when its key expires, disable key expiry for it in the [admin console](https://login.tailscale.com/admin/machines).
+
+## Work VM on Kubernetes
+
+`coderbox` is an x86_64 NixOS VM for work, meant to run on a Kubernetes cluster with [KubeVirt](https://kubevirt.io). It shares the `dev-vm` feature with the other VMs and only has the `danfoss` user, with the same home as on `devbox`. Nixpkgs' KubeVirt module provides the disk layout, the bootloader and the image, so it isn't installed with nixos-anywhere.
+
+### Bootstrap
+
+1. Build the image on an x86_64 Linux machine that has `/dev/kvm`. `hivebox` doesn't have it:
+   ```bash
+   nix build .#nixosConfigurations.coderbox.config.system.build.kubevirtImage
+   ```
+2. Upload the qcow2 file from `result/` to a persistent volume, for example with `virtctl image-upload`, and create a VM that boots from it through a `virtio` disk. The root filesystem grows to fill the volume on boot. Don't run the VM from a container disk, which loses every change when the VM restarts.
+3. Log in as `danfoss` with `~/.ssh/id_devbox`.
+4. Generate an age key as on `devbox`, add its public key to `.sops.yaml` next to the `&danfoss` one, then re-encrypt the secrets and push.
+5. Rebuild once from GitHub to decrypt the secrets:
+   ```bash
+   sudo nixos-rebuild switch --flake github:marcocondrache/nix-config#coderbox
+   ```
+6. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
 
 ## Contributing
 
