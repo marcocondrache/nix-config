@@ -23,6 +23,8 @@ in
     nixpkgs.hostPlatform = "x86_64-linux";
     networking.hostName = "hivebox";
 
+    networking.firewall.allowedTCPPorts = [ 3773 ];
+
     # Talos reads the VM's addresses from it
     services.qemuGuest.enable = true;
 
