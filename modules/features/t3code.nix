@@ -77,14 +77,18 @@
   flake.modules.homeManager.t3code =
     { lib, config, ... }:
     {
-      options.services.t3code.port = lib.mkOption {
-        type = lib.types.port;
-        description = "Port of the T3 Code server, unique to each user on a host.";
+      options.services.t3code = {
+        port = lib.mkOption {
+          type = lib.types.port;
+          description = "Port of the T3 Code server, unique to each user on a host.";
+        };
+
+        lan = lib.mkEnableOption "connections to T3 Code from other machines, over plain HTTP";
       };
 
       config.home.file.".t3/service.env".text = ''
         T3CODE_PORT=${toString config.services.t3code.port}
-        T3CODE_LAN=false
+        T3CODE_LAN=${lib.boolToString config.services.t3code.lan}
         T3CODE_TELEMETRY_ENABLED=false
         T3CODE_ENVIRONMENT_LABEL=${config.home.username}
         T3CODE_TRACE_MAX_FILES=3

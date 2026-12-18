@@ -13,7 +13,10 @@ in
     {
       imports = [ homeManager.dev-vm ];
 
-      services.t3code.port = 3773;
+      services.t3code = {
+        port = 3773;
+        lan = true;
+      };
 
       # Agents push while the Mac and its YubiKey are away. The key on this host only
       # signs; pushes use gh's token, which GitHub can limit to chosen repositories
