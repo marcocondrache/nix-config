@@ -31,6 +31,8 @@ in
         gcc
         # mise installs cargo: tools as prebuilt binaries when this is on PATH
         cargo-binstall
+        # Agents reach for it in one-off commands and scripts
+        python3
       ];
 
       # Only fish reads home.sessionVariables; agents and their bash children get
