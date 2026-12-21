@@ -15,15 +15,20 @@
     let
       disk = config.fileSystems."/".device;
       diskUnit = "${utils.escapeSystemdPath disk}.device";
+
+      subvolume = mountpoint: {
+        inherit mountpoint;
+        mountOptions = [ "compress=zstd" ];
+      };
     in
     {
       disko.devices.disk.main.content.partitions.root.content = {
         type = "btrfs";
         subvolumes = {
-          "/root".mountpoint = "/";
-          "/nix".mountpoint = "/nix";
-          "/home".mountpoint = "/home";
-          "/persist".mountpoint = "/persist";
+          "/root" = subvolume "/";
+          "/nix" = subvolume "/nix";
+          "/home" = subvolume "/home";
+          "/persist" = subvolume "/persist";
         };
       };
 
