@@ -14,7 +14,7 @@ in
       imports = [ homeManager.dev-vm ];
 
       xdg.configFile."sccache/config".source = (pkgs.formats.toml { }).generate "sccache-config.toml" {
-        cache.disk.size = 30 * 1024 * 1024 * 1024;
+        cache.disk.size = 50 * 1024 * 1024 * 1024;
       };
 
       services.t3code = {
