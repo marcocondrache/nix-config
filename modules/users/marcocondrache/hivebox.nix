@@ -13,8 +13,8 @@ in
     {
       imports = [ homeManager.dev-vm ];
 
-      xdg.configFile."sccache/config".source = (pkgs.formats.toml { }).generate "sccache-config.toml" {
-        cache.disk.size = 50 * 1024 * 1024 * 1024;
+      xdg.configFile."mbx/config.toml".source = (pkgs.formats.toml { }).generate "mbx-config.toml" {
+        gc.max_total_size = "60GiB";
       };
 
       services.t3code = {
