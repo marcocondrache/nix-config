@@ -3,9 +3,15 @@
     {
       pkgs,
       lib,
+      config,
       ...
     }:
+    let
+      shims = "${config.xdg.dataHome}/mise/shims";
+    in
     {
+      home.sessionPath = [ shims ];
+
       programs.mise = {
         enable = true;
         # Installed outside Nix on the personal user so that it can update itself
@@ -42,6 +48,8 @@
       programs.fish.interactiveShellInit = lib.mkAfter ''
         if command -q mise
           mise activate fish | source
+          # Activation removes them while not_found_auto_install is off
+          set -gxa PATH ${shims}
         end
       '';
     };
