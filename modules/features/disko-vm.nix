@@ -15,7 +15,7 @@
 
       disko.devices.disk.main = {
         type = "disk";
-        device = "/dev/vda";
+        device = lib.mkDefault "/dev/vda";
         content = {
           type = "gpt";
           partitions = {

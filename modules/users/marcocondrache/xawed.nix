@@ -20,6 +20,7 @@ in
       };
       devbox = vm "devbox";
       hivebox = vm "hivebox";
+      cloudbox = vm "cloudbox";
       vmpal = pkgs.writeShellScriptBin "vmpal" ''
         exec /Applications/VMPal.app/Contents/Helpers/VMPalMachine.app/Contents/MacOS/VMPalMachine --cli "$@"
       '';
@@ -40,6 +41,7 @@ in
 
       programs.ssh.settings.devbox = devbox;
       programs.ssh.settings.hivebox = hivebox;
+      programs.ssh.settings.cloudbox = cloudbox;
 
       # The VM has one path per forwarded socket and the last connection to bind it
       # wins, so only the launchd agent below may use this alias
