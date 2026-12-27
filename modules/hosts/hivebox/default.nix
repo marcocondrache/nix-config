@@ -11,6 +11,7 @@ in
 
   flake.modules.nixos.hivebox = {
     imports = with nixos; [
+      always-on
       base
       dev-vm
       disko-vm
@@ -27,19 +28,6 @@ in
 
     # Talos reads the VM's addresses from it
     services.qemuGuest.enable = true;
-
-    # `t3 pair --tailscale` edits the Serve config, which only root and the operator may do
-    services.tailscale.extraSetFlags = [ "--operator=marcocondrache" ];
-
-    system.autoUpgrade = {
-      enable = true;
-      flake = "github:marcocondrache/nix-config";
-      upgrade = false;
-      operation = "boot";
-      persistent = false;
-    };
-
-    systemd.services.nixos-upgrade.unitConfig.SuccessAction = "reboot";
 
     system.stateVersion = "26.11";
   };

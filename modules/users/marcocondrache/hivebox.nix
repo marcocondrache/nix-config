@@ -4,14 +4,12 @@ let
 in
 {
   flake.modules.nixos.hivebox.home-manager.users.marcocondrache =
+    { pkgs, ... }:
     {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-    {
-      imports = [ homeManager.dev-vm ];
+      imports = with homeManager; [
+        always-on
+        dev-vm
+      ];
 
       xdg.configFile."mbx/config.toml".source = (pkgs.formats.toml { }).generate "mbx-config.toml" {
         gc.max_total_size = "60GiB";
@@ -20,27 +18,6 @@ in
       services.t3code = {
         port = 3773;
         lan = true;
-      };
-
-      # Agents push while the Mac and its YubiKey are away. The key on this host only
-      # signs; pushes use gh's token, which GitHub can limit to chosen repositories
-      programs = {
-        git = {
-          signing = {
-            key = lib.mkForce "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
-            format = lib.mkForce "ssh";
-            signer = lib.mkForce (lib.getExe' pkgs.openssh "ssh-keygen");
-          };
-          settings.url."https://github.com/".insteadOf = [
-            "git@github.com:"
-            "ssh://git@github.com/"
-          ];
-        };
-
-        gh = {
-          gitCredentialHelper.enable = lib.mkForce true;
-          settings.git_protocol = lib.mkForce "https";
-        };
       };
     };
 }

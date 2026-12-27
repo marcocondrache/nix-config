@@ -2,13 +2,14 @@
 
 [![Built with Nix](https://img.shields.io/badge/Built_With-Nix-5277C3.svg?logo=nixos&labelColor=73C3D5)](https://nixos.org)
 
-This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, an always-on NixOS VM at home and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
+This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, an always-on NixOS VM at home, another in the cloud and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
 
 ## Overview
 
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration for my work MacBook (`xawed`)
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
 - NixOS dev VM (`hivebox`) that stays on, running on my [home cluster](https://github.com/marcocondrache/home-ops)
+- NixOS dev VM (`cloudbox`) that stays on, running on [Oracle Cloud](https://www.oracle.com/cloud/)
 - NixOS dev VM (`coderbox`) for work, built as a [KubeVirt](https://kubevirt.io) image
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
 - Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
@@ -132,6 +133,36 @@ Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on t
 6. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories that agents may push to, with read and write access to contents and pull requests, and paste it into `gh auth login --with-token`.
 7. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
 8. Join the tailnet with `tailscale up` and open the link it prints. The login survives rebuilds and reboots. To keep the VM from dropping off when its key expires, disable key expiry for it in the [admin console](https://login.tailscale.com/admin/machines).
+
+## Cloud VM
+
+`cloudbox` is an aarch64 NixOS VM on an Ampere shape in Oracle Cloud. It's set up like `hivebox`: the same features and user, a root filesystem that starts empty on every boot, the same nightly rebuild and reboot, and commits signed with its own SSH key.
+
+Only SSH, which accepts keys only, is open to the internet. The Mac reaches the VM by its [Tailscale](https://tailscale.com) name, and so does T3 Code, through `t3 pair --tailscale`.
+
+### Bootstrap
+
+1. In the Oracle Cloud console, create an instance with an Ampere shape such as `VM.Standard.A1.Flex` and the Ubuntu image. Give it a public IPv4 address and a boot volume of at least 100 GB, and paste `modules/users/marcocondrache/devbox.pub` as its SSH key. The subnet's security list has to allow TCP port 22, which the default one does.
+2. Check that the boot volume is `/dev/sda`. If it isn't, change `disko.devices.disk.main.device` in `modules/hosts/cloudbox/default.nix`:
+   ```bash
+   ssh -o IdentityAgent=none -i ~/.ssh/id_devbox ubuntu@<ip> lsblk
+   ```
+3. From the Mac, install. This erases the boot volume, and the build runs inside the VM:
+   ```bash
+   nix run github:nix-community/nixos-anywhere -- \
+     -i ~/.ssh/id_devbox --build-on remote --flake .#cloudbox --target-host ubuntu@<ip>
+   ```
+4. The VM has a new host key now, so remove the old one, then join the tailnet and open the link it prints. Disable key expiry for the VM in the [admin console](https://login.tailscale.com/admin/machines):
+   ```bash
+   ssh-keygen -R <ip>
+   ssh -o IdentityAgent=none -i ~/.ssh/id_devbox marcocondrache@<ip> tailscale up
+   ```
+5. Apply the Mac side with `nh darwin switch .#xawed`, then `ssh cloudbox`. The Mac has to be on the same tailnet.
+6. Set up the signing key, the GitHub token and the clone of this repository as in steps 5 to 7 for `hivebox`.
+
+The nightly rebuild uses `main`, so merge changes to this host before 04:40 or they are undone.
+
+If the VM doesn't come up, its boot messages are on the instance's serial console in the Oracle Cloud console.
 
 ## Work VM on Kubernetes
 
