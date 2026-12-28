@@ -10,6 +10,7 @@ This repository contains my personal system configurations using [Nix Flakes](ht
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
 - NixOS dev VM (`hivebox`) that stays on, running on my [home cluster](https://github.com/marcocondrache/home-ops)
 - NixOS dev VM (`cloudbox`) that stays on, running on [Oracle Cloud](https://www.oracle.com/cloud/)
+- NixOS image (`sandbox`, and `sandbox-arm` for aarch64) for any number of disposable dev VMs
 - NixOS dev VM (`coderbox`) for work, built as a [KubeVirt](https://kubevirt.io) image
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
 - Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
@@ -163,6 +164,34 @@ Only SSH, which accepts keys only, is open to the internet. The Mac reaches the 
 The nightly rebuild uses `main`, so merge changes to this host before 04:40 or they are undone.
 
 If the VM doesn't come up, its boot messages are on the instance's serial console in the Oracle Cloud console.
+
+## Disposable VMs
+
+`sandbox` is one image that any number of VMs can boot from, on any host that takes a custom one. `sandbox-arm` is the same for aarch64. It has the same features and user as `hivebox`, but no nightly rebuild: to update a sandbox, replace it with one from a newer image. As on `hivebox`, the root filesystem starts empty on every boot, and `/home` and `/persist` last until the VM's disk is deleted.
+
+Build it on a Linux machine with Nix and the same architecture as the VM. It uses KVM when there is one, and takes about five minutes on `hivebox`, which doesn't have it. This writes `sandbox.qcow2` to the current directory:
+```bash
+nix run .#sandbox-image
+```
+
+The VM needs UEFI firmware and a `virtio` disk of at least 10 GB, which the root filesystem grows to fill. Its name and Tailscale key come from cloud-init, through a NoCloud disk that has to stay attached, because both are applied on every boot:
+```yaml
+# meta-data
+instance-id: sbx-foo
+local-hostname: sbx-foo
+```
+```yaml
+#cloud-config
+# user-data
+write_files:
+  - path: /run/tailscale-auth-key
+    permissions: "0600"
+    content: tskey-auth-...
+```
+
+Use an [auth key](https://login.tailscale.com/admin/settings/keys) that is single-use and ephemeral, so the VM leaves the tailnet once it's gone. Without a key, the VM boots but doesn't join. Only `write_files` and the hostname are supported; other cloud-init modules are off.
+
+Commits and pushes need the signing key and GitHub token from steps 5 and 6 for `hivebox`.
 
 ## Work VM on Kubernetes
 
