@@ -5,8 +5,8 @@ in
 {
   flake.modules.nixos.cloudbox.home-manager.users.marcocondrache = {
     imports = with homeManager; [
-      always-on
       dev-vm
+      vm-identity
     ];
 
     services.t3code.port = 3773;

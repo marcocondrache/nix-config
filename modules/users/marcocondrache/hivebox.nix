@@ -7,8 +7,8 @@ in
     { pkgs, ... }:
     {
       imports = with homeManager; [
-        always-on
         dev-vm
+        vm-identity
       ];
 
       xdg.configFile."mbx/config.toml".source = (pkgs.formats.toml { }).generate "mbx-config.toml" {
