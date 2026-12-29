@@ -2,7 +2,7 @@
 
 [![Built with Nix](https://img.shields.io/badge/Built_With-Nix-5277C3.svg?logo=nixos&labelColor=73C3D5)](https://nixos.org)
 
-This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, an always-on NixOS VM at home, another in the cloud and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
+This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, an always-on NixOS VM at home, two more in the cloud and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
 
 ## Overview
 
@@ -10,6 +10,7 @@ This repository contains my personal system configurations using [Nix Flakes](ht
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
 - NixOS dev VM (`hivebox`) that stays on, running on my [home cluster](https://github.com/marcocondrache/home-ops)
 - NixOS dev VM (`cloudbox`) that stays on, running on [Oracle Cloud](https://www.oracle.com/cloud/)
+- NixOS dev VM (`sandbox`) that stays on, running on a rented x86_64 VM
 - NixOS dev VM (`coderbox`) for work, built as a [KubeVirt](https://kubevirt.io) image
 - [Determinate Nix](https://determinate.systems), configured through its nix-darwin module
 - Encrypted secrets with [sops-nix](https://github.com/Mic92/sops-nix), decrypted on `devbox` with an age key generated on the VM
@@ -163,6 +164,23 @@ Only SSH, which accepts keys only, is open to the internet. The Mac reaches the 
 The nightly rebuild uses `main`, so merge changes to this host before 04:40 or they are undone.
 
 If the VM doesn't come up, its boot messages are on the instance's serial console in the Oracle Cloud console.
+
+## Sandbox VM
+
+`sandbox` is an x86_64 NixOS VM set up like `cloudbox`, except that it boots with BIOS through GRUB.
+
+### Bootstrap
+
+1. Give the VM `modules/users/marcocondrache/devbox.pub` as root's SSH key, then check that its disk is `/dev/vda`. If it isn't, set `disko.devices.disk.main.device` in `modules/hosts/sandbox/default.nix`:
+   ```bash
+   ssh -o IdentityAgent=none -i ~/.ssh/id_devbox root@<ip> lsblk
+   ```
+2. From the Mac, install. This erases the disk, and the build runs inside the VM:
+   ```bash
+   nix run github:nix-community/nixos-anywhere -- \
+     -i ~/.ssh/id_devbox --build-on remote --flake .#sandbox --target-host root@<ip>
+   ```
+3. Continue from step 4 for `cloudbox`, using `sandbox` in place of `cloudbox`.
 
 ## Work VM on Kubernetes
 
