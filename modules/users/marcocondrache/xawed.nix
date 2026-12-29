@@ -19,6 +19,7 @@ in
         IdentityAgent = "none";
       };
       devbox = vm "devbox";
+      gammabox = vm "gammabox";
       cloudbox = vm "cloudbox";
       sandbox = vm "sandbox";
       vmpal = pkgs.writeShellScriptBin "vmpal" ''
@@ -40,6 +41,7 @@ in
       services.gpg-agent.sshKeys = [ "8A4248ED29B2E49BEA8D6D2560CD3EBBEADCE11D" ];
 
       programs.ssh.settings.devbox = devbox;
+      programs.ssh.settings.gammabox = gammabox;
       programs.ssh.settings.cloudbox = cloudbox;
       programs.ssh.settings.sandbox = sandbox;
 
@@ -77,5 +79,6 @@ in
       # Apps that connect by hostname skip the aliases and would log in with the
       # YubiKey, which is much slower
       programs.ssh.settings.${meta.hosts.devbox.hostName} = devbox;
+      programs.ssh.settings.${meta.hosts.gammabox.hostName} = gammabox;
     };
 }
