@@ -7,6 +7,7 @@
         curlFull
         tailspin
         coreutils
+        btop
 
         jq
         fd
