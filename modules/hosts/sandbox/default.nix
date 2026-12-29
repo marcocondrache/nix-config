@@ -11,7 +11,7 @@ in
   };
 
   flake.modules.nixos.sandbox =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     {
       imports = with nixos; [
         always-on
@@ -37,6 +37,24 @@ in
         systemd-boot.enable = lib.mkForce false;
         efi.canTouchEfiVariables = lib.mkForce false;
         grub.enable = true;
+      };
+
+      # The provider sends no router advertisements, and the address stays out of this repository
+      systemd.services.public-ipv6 = {
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
+        before = [ "tailscaled.service" ];
+        unitConfig.ConditionPathExists = "/persist/etc/public-ipv6";
+        path = [ pkgs.iproute2 ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          ip -6 address replace "$(< /persist/etc/public-ipv6)" dev enp1s0
+          ip -6 route replace default via fe80::1 dev enp1s0
+        '';
       };
 
       system.stateVersion = "26.11";
