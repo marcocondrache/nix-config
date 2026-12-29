@@ -2,12 +2,13 @@
 
 [![Built with Nix](https://img.shields.io/badge/Built_With-Nix-5277C3.svg?logo=nixos&labelColor=73C3D5)](https://nixos.org)
 
-This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, two always-on NixOS VMs in the cloud and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
+This repository contains my personal system configurations using [Nix Flakes](https://nixos.wiki/wiki/Flakes). It manages my macOS laptop, the NixOS VM that runs on it, an always-on NixOS VM at home, two more in the cloud and a NixOS VM for work on Kubernetes through a modular, declarative approach with an emphasis on security and reproducibility.
 
 ## Overview
 
 - [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration for my work MacBook (`xawed`)
 - NixOS dev VM (`devbox`) running in VMPal on the MacBook, reached over SSH
+- NixOS dev VM (`gammabox`) that stays on, running on my [home cluster](https://github.com/marcocondrache/home-ops)
 - NixOS dev VM (`cloudbox`) that stays on, running on [Oracle Cloud](https://www.oracle.com/cloud/)
 - NixOS dev VM (`sandbox`) that stays on, running on a rented x86_64 VM
 - NixOS dev VM (`coderbox`) for work, built as a [KubeVirt](https://kubevirt.io) image
@@ -106,15 +107,37 @@ The `marcocondrache` and `danfoss` users each run a [Rex](https://superlogical.c
 
 They also each run a [T3 Code](https://t3.codes) server. T3 installs and updates it and owns its `t3code.service`; the `t3code` feature configures it through `~/.t3/service.env` and protects it when memory runs out. Changes to that file apply after `systemctl --user restart t3code`, which stops running agents.
 
-## Cloud VM
+## Always-on VM
 
-`cloudbox` is an aarch64 NixOS VM on an Ampere shape in Oracle Cloud. It shares the `dev-vm` feature with `devbox`, but only has the `marcocondrache` user, so no work credentials live there.
+`gammabox` is an x86_64 NixOS VM for work that has to continue while the Mac is asleep. It runs on a Talos node, and [home-ops](https://github.com/marcocondrache/home-ops/tree/main/talos#gammabox) declares its CPU, memory, disk and network. It shares the `dev-vm` feature with `devbox`, but only has the `marcocondrache` user, so no work credentials live there.
 
 Every night at 04:40 it builds the latest `main` and reboots into it, even when nothing changed. This stops anything still running and undoes a switch to anything not merged yet. If the build fails, it stays up and tries again the next night. Starting `nixos-upgrade` by hand reboots it too. `journalctl -u nixos-upgrade` shows what happened.
 
 Its root filesystem starts empty on every boot. Only `/nix`, `/home` and what features list under `environment.persistence` survive.
 
 Nothing forwards the YubiKey to it. Commits are signed with an SSH key made on the VM, and Git pushes over HTTPS with the token that `gh` holds.
+
+### Bootstrap
+
+1. Create the VM as home-ops describes. Once it shows up in UniFi as `52:54:00:0a:00:0a`, reserve an address for it with the DNS name `gammabox.labx.internal` and reboot it.
+2. In the VM console, set a temporary root password with `sudo passwd root`.
+3. From the Mac, install (the build runs inside the VM):
+   ```bash
+   SSHPASS='<password>' nix run github:nix-community/nixos-anywhere -- \
+     --env-password --build-on remote --flake .#gammabox --target-host root@gammabox.labx.internal
+   ```
+4. Apply the Mac side with `nh darwin switch .#xawed`, then `ssh gammabox`.
+5. Inside the VM, make the signing key and add `~/.ssh/id_ed25519.pub` to GitHub as a **signing key**, not an authentication key:
+   ```bash
+   ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
+   ```
+6. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories that agents may push to, with read and write access to contents and pull requests, and paste it into `gh auth login --with-token`.
+7. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
+8. Join the tailnet with `tailscale up` and open the link it prints. The login survives rebuilds and reboots. To keep the VM from dropping off when its key expires, disable key expiry for it in the [admin console](https://login.tailscale.com/admin/machines).
+
+## Cloud VM
+
+`cloudbox` is an aarch64 NixOS VM on an Ampere shape in Oracle Cloud. It's set up like `gammabox`: the same features and user, a root filesystem that starts empty on every boot, the same nightly rebuild and reboot, and commits signed with its own SSH key.
 
 Only SSH, which accepts keys only, is open to the internet. The Mac reaches the VM by its [Tailscale](https://tailscale.com) name, and so does T3 Code, through `t3 pair --tailscale`.
 
@@ -136,12 +159,7 @@ Only SSH, which accepts keys only, is open to the internet. The Mac reaches the 
    ssh -o IdentityAgent=none -i ~/.ssh/id_devbox marcocondrache@<ip> tailscale up
    ```
 5. Apply the Mac side with `nh darwin switch .#xawed`, then `ssh cloudbox`. The Mac has to be on the same tailnet.
-6. Inside the VM, make the signing key and add `~/.ssh/id_ed25519.pub` to GitHub as a **signing key**, not an authentication key:
-   ```bash
-   ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519
-   ```
-7. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories that agents may push to, with read and write access to contents and pull requests, and paste it into `gh auth login --with-token`.
-8. Clone this repository to `~/Personal/nix-config`; from then on `nh os switch` rebuilds it.
+6. Set up the signing key, the GitHub token and the clone of this repository as in steps 5 to 7 for `gammabox`.
 
 The nightly rebuild uses `main`, so merge changes to this host before 04:40 or they are undone.
 
@@ -170,7 +188,7 @@ If the VM doesn't come up, its boot messages are on the instance's serial consol
 
 ### Bootstrap
 
-1. Build the image on an x86_64 Linux machine that has `/dev/kvm`:
+1. Build the image on an x86_64 Linux machine that has `/dev/kvm`. `gammabox` doesn't have it:
    ```bash
    nix build .#nixosConfigurations.coderbox.config.system.build.kubevirtImage
    ```
