@@ -39,6 +39,24 @@ in
         grub.enable = true;
       };
 
+      # Ephemeral build and test files stay in RAM instead of hitting compressed btrfs
+      boot.tmp = {
+        useTmpfs = true;
+        tmpfsSize = "50%";
+      };
+
+      # With 48 GiB of RAM, dev-vm's swappiness pushes live processes into zram
+      # instead of reclaiming clean page cache; also keep dentry/inode caches warm
+      boot.kernel.sysctl = {
+        "vm.swappiness" = lib.mkForce 10;
+        "vm.vfs_cache_pressure" = 50;
+      };
+
+      nix.settings = {
+        max-jobs = lib.mkForce "auto";
+        download-buffer-size = lib.mkForce 536870912;
+      };
+
       # The provider sends no router advertisements, and the address stays out of this repository
       systemd.services.public-ipv6 = {
         wantedBy = [ "multi-user.target" ];
