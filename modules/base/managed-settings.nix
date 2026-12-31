@@ -1,25 +1,61 @@
 let
-  # Not under programs.claude-code, where home-manager could add its own option
+  # Keep these separate from Home Manager’s programs options.
   option =
     { lib, pkgs, ... }:
     {
-      options.managedSettings.claude-code = lib.mkOption {
-        inherit (pkgs.formats.json { }) type;
-        default = { };
-        description = "Settings installed as Claude Code's system-wide managed policy.";
+      options.managedSettings = {
+        claude-code = lib.mkOption {
+          inherit (pkgs.formats.json { }) type;
+          default = { };
+          description = "Settings installed as Claude Code's system-wide managed policy.";
+        };
+        codex = lib.mkOption {
+          type = (pkgs.formats.toml { }).type;
+          default = { };
+          description = "System-wide Codex requirements.toml constraints.";
+        };
+        antigravity = lib.mkOption {
+          type = (pkgs.formats.json { }).type;
+          default = { };
+          description = "Antigravity CLI settings passed by the interactive agy alias. Users can bypass the alias.";
+        };
       };
     };
 
   system =
-    { lib, config, ... }:
+    {
+      lib,
+      config,
+      pkgs,
+      ...
+    }:
+    let
+      settings = config.managedSettings;
+      users = lib.attrValues config.home-manager.users;
+    in
     {
       imports = [ option ];
 
-      home-manager.sharedModules = [ option ];
+      home-manager.sharedModules = [
+        option
+        {
+          # agy rewrites its own settings.json on startup.
+          home.shellAliases.agy = lib.mkIf (
+            settings.antigravity != { }
+          ) "agy --settings /etc/antigravity/settings.json";
+        }
+      ];
 
-      managedSettings.claude-code = lib.mkMerge (
-        map (user: user.managedSettings.claude-code) (lib.attrValues config.home-manager.users)
-      );
+      managedSettings = lib.mkMerge (map (user: user.managedSettings) users);
+
+      environment.etc = {
+        "codex/requirements.toml" = lib.mkIf (settings.codex != { }) {
+          source = (pkgs.formats.toml { }).generate "requirements.toml" settings.codex;
+        };
+        "antigravity/settings.json" = lib.mkIf (settings.antigravity != { }) {
+          source = (pkgs.formats.json { }).generate "antigravity-settings.json" settings.antigravity;
+        };
+      };
     };
 
   generate = pkgs: (pkgs.formats.json { }).generate "claude-code-managed-settings.json";
