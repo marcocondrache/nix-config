@@ -10,12 +10,12 @@ let
           description = "Settings installed as Claude Code's system-wide managed policy.";
         };
         codex = lib.mkOption {
-          type = (pkgs.formats.toml { }).type;
+          inherit (pkgs.formats.toml { }) type;
           default = { };
           description = "System-wide Codex requirements.toml constraints.";
         };
         antigravity = lib.mkOption {
-          type = (pkgs.formats.json { }).type;
+          inherit (pkgs.formats.json { }) type;
           default = { };
           description = "Antigravity CLI settings passed by the interactive agy alias. Users can bypass the alias.";
         };
