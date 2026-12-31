@@ -7,8 +7,10 @@ in
     { pkgs, config, ... }:
     {
       imports = with homeManager; [
+        antigravity
         atuin
         claude-code
+        codex
         diff
         docker
         fzf
