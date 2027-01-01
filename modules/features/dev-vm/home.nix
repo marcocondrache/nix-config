@@ -15,6 +15,7 @@ in
         docker
         fzf
         gh
+        grok
         mergiraf
         mise
         packages
