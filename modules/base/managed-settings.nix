@@ -19,6 +19,11 @@ let
           default = { };
           description = "Antigravity CLI settings passed by the interactive agy alias. Users can bypass the alias.";
         };
+        grok = lib.mkOption {
+          inherit (pkgs.formats.toml { }) type;
+          default = { };
+          description = "System-wide Grok Build managed_config.toml defaults.";
+        };
       };
     };
 
@@ -54,6 +59,9 @@ let
         };
         "antigravity/settings.json" = lib.mkIf (settings.antigravity != { }) {
           source = (pkgs.formats.json { }).generate "antigravity-settings.json" settings.antigravity;
+        };
+        "grok/managed_config.toml" = lib.mkIf (settings.grok != { }) {
+          source = (pkgs.formats.toml { }).generate "grok-managed-config.toml" settings.grok;
         };
       };
     };
